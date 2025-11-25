@@ -1,0 +1,28 @@
+FROM debian AS base-rootfs
+
+RUN apt-get update && apt-get install -y cpio dhcpcd htop iproute2 inetutils-ping procps stress-ng
+
+COPY init /init
+COPY poweroff /bin/poweroff
+COPY membench /bin/membench
+
+####################
+
+FROM alpine AS initramfs
+
+COPY --from=base-rootfs / /rootfs
+
+RUN cd /rootfs && \
+    find . -print0 | cpio --null -ovt --format=newc | gzip -9 > /initramfs
+
+####################
+
+FROM scratch AS out-initramfs
+
+COPY --from=initramfs /initramfs /
+
+####################
+
+FROM scratch AS out-rootfs
+
+COPY --from=base-rootfs --link / /

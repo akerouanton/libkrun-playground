@@ -1,0 +1,12 @@
+[package]
+name = "libkrun-playground"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "vmm"
+path = "src/main.rs"
+
+[dependencies]
+krun-sys = { git = "https://github.com/containers/libkrun.git", branch = "main" }
+sysinfo = "0.37.2"
